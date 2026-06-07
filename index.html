@@ -1,0 +1,394 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Funeral Home Digital Revenue Leaks</title>
+
+    <!-- Tailwind CSS for Styling -->
+    <script>
+        tailwind = {
+            config: {
+                theme: {
+                    extend: {
+                        colors: {
+                            neutral: {
+                                50: '#faf9f6',
+                                100: '#f0ebe1',
+                                200: '#e1d5c5',
+                                800: '#3d3832',
+                                900: '#26231f',
+                            },
+                            accent: {
+                                light: '#8fa39e',
+                                DEFAULT: '#5d736c',
+                                dark: '#3f524c',
+                            }
+                        },
+                        fontFamily: {
+                            sans: ['Inter', 'system-ui', 'sans-serif'],
+                            serif: ['Merriweather', 'Georgia', 'serif'],
+                        },
+                        keyframes: {
+                            fadeIn: {
+                                '0%': { opacity: '0', transform: 'translateY(10px)' },
+                                '100%': { opacity: '1', transform: 'translateY(0)' },
+                            }
+                        },
+                        animation: {
+                            fadeIn: 'fadeIn 0.4s ease-out forwards',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <script src="https://cdn.tailwindcss.com"></script>
+
+    <!-- Chart.js for Data Visualizations -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+    <!-- React, ReactDOM, and Babel for In-Browser JSX Compilation -->
+    <script src="https://unpkg.com/react@18/umd/react.production.min.js" crossorigin></script>
+    <script src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js" crossorigin></script>
+    <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+
+    <style>
+        body {
+            background-color: #faf9f6;
+            color: #3d3832;
+        }
+        ::-webkit-scrollbar { width: 8px; }
+        ::-webkit-scrollbar-track { background: #f0ebe1; }
+        ::-webkit-scrollbar-thumb { background: #8fa39e; border-radius: 4px; }
+        ::-webkit-scrollbar-thumb:hover { background: #5d736c; }
+    </style>
+</head>
+<body class="antialiased font-sans">
+    
+    <!-- React Root DOM Node -->
+    <div id="root"></div>
+
+    <!-- React Application Logic -->
+    <script type="text/babel">
+        const { useState, useEffect, useRef } = React;
+
+        // --- DATA STORE ---
+        const leakData = [
+            {
+                id: 'seo',
+                title: 'Local SEO & Visibility Failure',
+                icon: '🔍',
+                symptoms: [
+                    'Not appearing in the Google "Local Pack" (top 3 map results) for "funeral home near me".',
+                    'Unclaimed, incomplete, or inaccurate Google Business Profile (GBP).',
+                    'Inconsistent Name, Address, Phone (NAP) citations across local directories.',
+                    'Zero local content or localized keywords on the website.'
+                ],
+                impact: 'Major loss of "At-Need" business. When a death occurs, families search immediately. If the firm isn\'t in the top 3 on Google Maps, they effectively do not exist to that searcher.',
+                solution: 'Comprehensive Local SEO audit, GBP optimization and ongoing management, citation cleanup, and localized content strategy.'
+            },
+            {
+                id: 'ux',
+                title: 'Outdated UX & Mobile Friction',
+                icon: '📱',
+                symptoms: [
+                    'Website is not fully responsive (looks broken or requires pinching to zoom on mobile).',
+                    'Slow page load speeds (over 3 seconds).',
+                    'Lack of transparent pricing (GPL) easily accessible from the main menu.',
+                    'Confusing navigation; obituaries are hard to find or share.'
+                ],
+                impact: 'High bounce rates. Users dealing with grief have zero tolerance for frustrating website experiences. They will leave and contact a competitor with a seamless, calming web presence.',
+                solution: 'Complete website redesign focusing on mobile-first architecture, speed optimization, intuitive obituary search, and clear, empathetic CTAs.'
+            },
+            {
+                id: 'reputation',
+                title: 'Reputation Mismanagement',
+                icon: '⭐',
+                symptoms: [
+                    'Low overall star rating on Google or Yelp (below 4.5 is a red flag in this industry).',
+                    'No systemic process for requesting reviews from satisfied families.',
+                    'Ignoring negative reviews or responding defensively.',
+                    'Stale reviews (no new reviews in the last 6 months).'
+                ],
+                impact: 'Catastrophic loss of trust. Trust is the #1 currency in death care. A competitor with 150 glowing reviews will easily win over an established firm with only 12 mediocre reviews.',
+                solution: 'Implement automated, respectful review generation software post-service. Provide reputation management training for staff.'
+            },
+            {
+                id: 'preneed',
+                title: 'Pre-Need Funnel Absence',
+                icon: '⏳',
+                symptoms: [
+                    'Website only caters to immediate need ("Call us now").',
+                    'No lead magnets (e.g., "Free End-of-Life Planning Guide" PDF).',
+                    'Lack of landing pages dedicated to pre-planning benefits.',
+                    'No email marketing or retargeting for users who express early interest.'
+                ],
+                impact: 'Leaving massive future revenue on the table. The firm is forced to fight for every at-need case daily, rather than building a reliable pipeline of secured future business.',
+                solution: 'Develop targeted pre-need digital campaigns: Lead magnets, dedicated landing pages, Facebook Ads targeting older demographics, and automated email drip campaigns.'
+            },
+            {
+                id: 'social',
+                title: 'Social Media Neglect',
+                icon: '💬',
+                symptoms: [
+                    'Inactive Facebook/Instagram profiles.',
+                    'Only posting obituaries (turns the feed into a depressing bulletin board).',
+                    'Lack of community involvement, grief support resources, or educational content.',
+                    'Tone-deaf or overly sales-oriented posts.'
+                ],
+                impact: 'Loss of top-of-mind brand awareness. Social media in this space isn\'t for direct selling; it\'s for community building. When a need arises, families call the firm they feel connected to.',
+                solution: 'Develop a content calendar focused on grief support, staff highlights, community involvement, and gentle pre-planning education.'
+            }
+        ];
+
+        // --- COMPONENTS ---
+
+        // Reusable Chart Component
+        const ChartComponent = ({ type, data, options }) => {
+            const canvasRef = useRef(null);
+            const chartInstance = useRef(null);
+
+            useEffect(() => {
+                Chart.defaults.font.family = "'Inter', 'system-ui', 'sans-serif'";
+                Chart.defaults.color = '#3d3832';
+
+                if (chartInstance.current) {
+                    chartInstance.current.destroy();
+                }
+
+                const ctx = canvasRef.current.getContext('2d');
+                chartInstance.current = new Chart(ctx, { type, data, options });
+
+                return () => {
+                    if (chartInstance.current) chartInstance.current.destroy();
+                };
+            }, [type, data, options]);
+
+            return <canvas ref={canvasRef}></canvas>;
+        };
+
+        const Header = () => (
+            <header className="bg-neutral-900 text-neutral-50 py-12 px-6 border-b-4 border-accent">
+                <div className="max-w-6xl mx-auto">
+                    <h1 className="text-4xl md:text-5xl font-serif font-bold mb-4">Digital Revenue Leaks in the Death Care Industry</h1>
+                    <p className="text-lg md:text-xl text-neutral-200 max-w-3xl leading-relaxed">
+                        A comprehensive analysis of how independent funeral homes are losing market share and revenue through poor digital experiences, weak local SEO, and unoptimized pre-need funnels. Use this intelligence to target and resolve these critical vulnerabilities.
+                    </p>
+                </div>
+            </header>
+        );
+
+        const MarketContext = () => {
+            const chartData = {
+                labels: ['Online Search (Google)', 'Referrals/Word of Mouth', 'Previous Experience', 'Traditional Ads'],
+                datasets: [{
+                    data: [75, 12, 10, 3],
+                    backgroundColor: ['#5d736c', '#e1d5c5', '#8fa39e', '#3d3832'],
+                    borderWidth: 0,
+                    hoverOffset: 4
+                }]
+            };
+            const chartOptions = {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    legend: { position: 'bottom', labels: { padding: 20 } },
+                    tooltip: { callbacks: { label: (context) => `${context.label}: ${context.parsed}%` } }
+                },
+                cutout: '65%'
+            };
+
+            return (
+                <section>
+                    <div className="mb-8">
+                        <h2 className="text-3xl font-serif font-bold text-neutral-800 mb-2">The Digital Shift & Missed Opportunities</h2>
+                        <p className="text-neutral-800 leading-relaxed max-w-4xl">
+                            Historically, funeral homes relied heavily on multi-generational family loyalty and word-of-mouth. Today, the initial search for both at-need and pre-need services begins online. Firms failing to dominate this digital landscape are experiencing continuous revenue leakage to modern competitors.
+                        </p>
+                    </div>
+
+                    <div className="grid grid-cols-1 md:grid-cols-2 gap-12 items-center">
+                        <div className="bg-white p-6 rounded-xl shadow-sm border border-neutral-200">
+                            <h3 className="text-xl font-bold text-neutral-900 mb-6 text-center">Where Families Begin Their Search (2024)</h3>
+                            <div className="relative w-full mx-auto h-[40vh] max-h-[400px] min-h-[300px]">
+                                <ChartComponent type="doughnut" data={chartData} options={chartOptions} />
+                            </div>
+                            <p className="text-sm text-neutral-800 mt-4 text-center italic">
+                                Data synthesis: The overwhelming majority of modern consumers rely on search engines and reviews over traditional referrals.
+                            </p>
+                        </div>
+                        
+                        <div className="space-y-6">
+                            <div className="bg-accent-light bg-opacity-20 p-6 rounded-lg border-l-4 border-accent">
+                                <h4 className="font-bold text-lg text-neutral-900 mb-2">💸 The Pre-Need Revenue Gap</h4>
+                                <p className="text-neutral-800">
+                                    Pre-need contracts ensure future revenue. However, most local funeral homes have <strong>zero digital infrastructure</strong> to generate pre-need leads. They miss the 60% of consumers willing to plan ahead if prompted effectively online.
+                                </p>
+                            </div>
+                            <div className="bg-neutral-100 p-6 rounded-lg border-l-4 border-neutral-800">
+                                <h4 className="font-bold text-lg text-neutral-900 mb-2">⚠️ The "Hidden Pricing" Bounce</h4>
+                                <p className="text-neutral-800">
+                                    In a high-stress, emotionally taxed state, users will instantly bounce from a website that forces them to call for pricing, moving immediately to a transparent competitor.
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+            );
+        };
+
+        const InteractiveMatrix = () => {
+            const [activeLeak, setActiveLeak] = useState(leakData[0]);
+
+            return (
+                <section>
+                    <div className="mb-8">
+                        <h2 className="text-3xl font-serif font-bold text-neutral-800 mb-2">Core Digital Revenue Leaks</h2>
+                        <p className="text-neutral-800 leading-relaxed max-w-4xl">
+                            Select a category below to explore specific pain points causing revenue loss. This framework highlights the exact areas where marketing intervention will generate the highest ROI.
+                        </p>
+                    </div>
+
+                    <div className="flex flex-col lg:flex-row gap-8">
+                        {/* Navigation / Tabs */}
+                        <div className="lg:w-1/3 flex flex-col gap-3">
+                            {leakData.map((leak) => {
+                                const isActive = activeLeak.id === leak.id;
+                                return (
+                                    <button
+                                        key={leak.id}
+                                        onClick={() => setActiveLeak(leak)}
+                                        className={`w-full text-left p-4 rounded-lg border-2 font-bold text-lg flex items-center gap-3 transition-all duration-300 transform hover:-translate-y-1 hover:shadow-md
+                                            ${isActive ? 'bg-accent text-neutral-50 border-accent' : 'bg-white text-accent border-neutral-200'}`}
+                                    >
+                                        <span className="text-2xl">{leak.icon}</span> {leak.title}
+                                    </button>
+                                );
+                            })}
+                        </div>
+
+                        {/* Detail Panel */}
+                        <div className="lg:w-2/3 bg-white p-8 rounded-xl shadow-md border border-neutral-200 min-h-[400px] flex flex-col justify-center">
+                            {/* The key attribute forces React to unmount and remount the div, triggering the CSS animation every time the tab changes */}
+                            <div key={activeLeak.id} className="animate-fadeIn">
+                                <h3 className="text-2xl font-serif font-bold text-neutral-900 mb-4 flex items-center gap-2">
+                                    {activeLeak.icon} {activeLeak.title}
+                                </h3>
+                                
+                                <div className="mb-6">
+                                    <h4 className="font-bold text-neutral-800 uppercase tracking-wider text-sm mb-3">Observable Symptoms</h4>
+                                    <ul className="space-y-2 text-neutral-800">
+                                        {activeLeak.symptoms.map((symptom, idx) => (
+                                            <li key={idx} className="flex items-start gap-2">
+                                                <span className="text-red-500 font-bold">✖</span> 
+                                                <span>{symptom}</span>
+                                            </li>
+                                        ))}
+                                    </ul>
+                                </div>
+
+                                <div className="bg-red-50 border-l-4 border-red-500 p-4 mb-6 rounded-r-lg">
+                                    <h4 className="font-bold text-red-800 mb-1">Revenue Impact</h4>
+                                    <p className="text-red-900 text-sm leading-relaxed">{activeLeak.impact}</p>
+                                </div>
+
+                                <div className="bg-accent-light bg-opacity-10 border-l-4 border-accent p-4 rounded-r-lg">
+                                    <h4 className="font-bold text-accent-dark mb-1">Marketing Agency Solution</h4>
+                                    <p className="text-accent-dark text-sm leading-relaxed">{activeLeak.solution}</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+            );
+        };
+
+        const FunnelAnalysis = () => {
+            const chartData = {
+                labels: [
+                    'Landed on Homepage', 
+                    'Tried to find Pricing/Services', 
+                    'Attempted Mobile Navigation', 
+                    'Viewed Contact Page', 
+                    'Initiated Contact'
+                ],
+                datasets: [{
+                    label: 'Retained Users (Unoptimized Site)',
+                    data: [100, 45, 20, 12, 3],
+                    backgroundColor: '#8fa39e',
+                    borderRadius: 4
+                },
+                {
+                    label: 'Retained Users (Optimized Site)',
+                    data: [100, 85, 75, 60, 25],
+                    backgroundColor: '#5d736c',
+                    borderRadius: 4
+                }]
+            };
+
+            const chartOptions = {
+                responsive: true,
+                maintainAspectRatio: false,
+                indexAxis: 'y',
+                scales: {
+                    x: {
+                        beginAtZero: true,
+                        max: 100,
+                        title: { display: true, text: 'Percentage of Initial Traffic (%)' },
+                        grid: { color: '#f0ebe1' }
+                    },
+                    y: { grid: { display: false } }
+                },
+                plugins: {
+                    legend: { position: 'top' },
+                    tooltip: { callbacks: { label: (context) => `${context.dataset.label}: ${context.parsed.x}%` } }
+                }
+            };
+
+            return (
+                <section className="pt-8 border-t border-neutral-200">
+                    <div className="mb-8">
+                        <h2 className="text-3xl font-serif font-bold text-neutral-800 mb-2">The User Experience Friction Funnel</h2>
+                        <p className="text-neutral-800 leading-relaxed max-w-4xl">
+                            A poor website doesn't just look bad; it actively repels highly qualified, high-intent traffic. This chart illustrates a typical drop-off rate for an unoptimized, non-responsive funeral home website lacking clear calls-to-action (CTAs) and transparent information.
+                        </p>
+                    </div>
+                    
+                    <div className="bg-white p-6 rounded-xl shadow-sm border border-neutral-200">
+                        <div className="relative w-full mx-auto h-[50vh] max-h-[500px] min-h-[350px]">
+                            <ChartComponent type="bar" data={chartData} options={chartOptions} />
+                        </div>
+                    </div>
+                </section>
+            );
+        };
+
+        const Footer = () => (
+            <footer className="bg-neutral-900 text-neutral-50 py-8 text-center mt-12">
+                <p className="text-sm text-neutral-200">
+                    Compiled for Marketing Strategy & Outreach | Digital Revenue Optimization
+                </p>
+            </footer>
+        );
+
+        const App = () => {
+            return (
+                <div className="flex flex-col min-h-screen">
+                    <Header />
+                    <main className="flex-grow p-6 md:p-12 max-w-7xl mx-auto w-full space-y-20">
+                        <MarketContext />
+                        <InteractiveMatrix />
+                        <FunnelAnalysis />
+                    </main>
+                    <Footer />
+                </div>
+            );
+        };
+
+        // Render the React application into the root div
+        const root = ReactDOM.createRoot(document.getElementById('root'));
+        root.render(<App />);
+    </script>
+</body>
+</html>
